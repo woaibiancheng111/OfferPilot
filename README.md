@@ -2,7 +2,7 @@
 
 求职 Agent + 自研观测评测平台。完整方案见 [`docs/OfferPilot项目方案.md`](docs/OfferPilot项目方案.md)（v2，含修订记录）。
 
-当前进度：**第 3 周进行中**。已完成手写 agent loop、双厂商模型抽象层、Trace SDK、落库前脱敏、prompt 内容 hash 版本号、JD 解析 Agent、多 Agent 模拟面试（规划/提问/评估）、SSE 流式输出（含断线续传）、Next.js 面试工作台与 Trace 看板、130 个测试全绿、CI 与生产部署编排。
+当前进度：**第 3 周进行中**。已完成手写 agent loop、双厂商模型抽象层、Trace SDK、落库前脱敏、prompt 内容 hash 版本号、JD 解析 Agent、多 Agent 模拟面试（规划/提问/评估）、SSE 流式输出（含断线续传）、Next.js 面试工作台与 Trace 看板、135 项后端回归验证与新增输入脱敏回归、CI 与生产部署编排。
 
 ## 无 API key 的本地演示
 

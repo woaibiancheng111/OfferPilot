@@ -1,4 +1,7 @@
 import json
+import os
+import subprocess
+import sys
 
 import httpx
 import pytest
@@ -28,6 +31,39 @@ def test_dataset_rejects_duplicate_ids(tmp_path):
     path.write_text(row + "\n" + row, encoding="utf-8")
     with pytest.raises(ValueError, match="unique"):
         load_cases(path)
+
+
+def test_evaluation_validation_never_echoes_input(tmp_path):
+    marker = "PRIVATE_JD_MARKER_73012"
+    path = tmp_path / "cases.jsonl"
+    path.write_text(
+        json.dumps({"id": "invalid", "text": marker * 1000, "skills": [], marker: marker}),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError) as error:
+        load_cases(path)
+    assert marker not in str(error.value)
+    assert "dataset line 1" in str(error.value)
+    assert "text: string_too_long" in str(error.value)
+    command = subprocess.run(
+        [sys.executable, "-m", "app.evaluation", "--dataset", str(path)],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    assert command.returncode == 1
+    assert marker not in command.stderr
+    environment = dict(os.environ, DEMO_MODE=marker)
+    command = subprocess.run(
+        [sys.executable, "-m", "app.evaluation"],
+        env=environment,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+    assert command.returncode == 1
+    assert marker not in command.stderr
+    assert "bool_parsing" in command.stderr
 
 
 async def test_evaluation_failure_is_not_a_success():

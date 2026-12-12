@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from time import perf_counter
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app.agents.jd_parser import JD_PARSER_SYSTEM, parse_jd
 from app.agents.prompts import version_of
@@ -26,14 +26,31 @@ def load_cases(path):
     raw = path.read_bytes()
     if len(raw) > 2_000_000:
         raise ValueError("dataset exceeds 2 MB")
-    cases = [
-        Case.model_validate(json.loads(line))
-        for line in raw.decode("utf-8-sig").splitlines()
-        if line.strip()
-    ]
+    cases = []
+    for number, line in enumerate(raw.decode("utf-8-sig").splitlines(), start=1):
+        if not line.strip():
+            continue
+        try:
+            cases.append(Case.model_validate(json.loads(line)))
+        except ValidationError as exc:
+            raise ValueError(f"dataset line {number}: {validation_summary(exc)}") from None
+        except json.JSONDecodeError:
+            raise ValueError(f"dataset line {number}: invalid JSON") from None
     if not cases or len({case.id for case in cases}) != len(cases):
         raise ValueError("dataset must contain unique, nonempty cases")
     return cases, hashlib.sha256(raw).hexdigest()
+
+
+def validation_summary(error):
+    fields = {"id", "text", "skills", *Settings.model_fields}
+    details = []
+    for issue in error.errors(include_input=False, include_context=False, include_url=False):
+        location = ".".join(
+            str(part) if isinstance(part, int) or part in fields else "unknown_field"
+            for part in issue["loc"]
+        )
+        details.append(f"{location or 'configuration'}: {issue['type']}")
+    return "; ".join(details)
 
 
 def compare(expected, predicted):
@@ -119,6 +136,8 @@ def main():
         args.out.write_text(
             json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
+    except ValidationError as exc:
+        parser.exit(1, f"Evaluation configuration failed: {validation_summary(exc)}\n")
     except (OSError, ValueError, LLMError) as exc:
         parser.exit(1, f"Evaluation failed: {exc}\n")
     print(
