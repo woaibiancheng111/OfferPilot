@@ -43,6 +43,9 @@ jobs:
       - name: pytest
         run: uv run pytest -q
 
+      - name: 离线评测工具回归（合成客户端，不代表模型质量）
+        run: uv run python -m app.evaluation
+
   frontend:
     name: 前端 · next build
     runs-on: ubuntu-latest

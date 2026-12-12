@@ -8,6 +8,7 @@ node_modules/
 .next/
 *.log
 .env*.local
+backend/var/
 
 # 生产密钥，只有 .example 进版本库
 deploy/.env.production

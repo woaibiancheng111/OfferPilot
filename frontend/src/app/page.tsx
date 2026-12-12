@@ -93,6 +93,7 @@ export default function InterviewPage() {
   const [answer, setAnswer] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [demo, setDemo] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   // 卸载或「重新开始」时中断还在进行的流，否则它会在后台继续烧 token
   const abortRef = useRef<AbortController | null>(null);
@@ -102,6 +103,14 @@ export default function InterviewPage() {
   }, [session?.turns.length, live?.question]);
 
   useEffect(() => () => abortRef.current?.abort(), []);
+
+  useEffect(() => {
+    let active = true;
+    api.runtime().then((runtime) => {
+      if (active) setDemo(runtime.demo);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, []);
 
   async function run(label: string, fn: () => Promise<void>) {
     setBusy(label);
@@ -224,6 +233,12 @@ export default function InterviewPage() {
           )
         }
       />
+
+      {demo && (
+        <p role="status" className="mb-6 rounded-md border border-line bg-surface p-4 text-sm text-ink-2">
+          离线演示模式：问题与评分来自固定模板，不调用真实模型；固定分数不代表能力评估。
+        </p>
+      )}
 
       {/*
         始终双栏。窄列居中会在两侧留出大片空白，页面看起来像没做完；

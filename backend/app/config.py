@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     app_name: str = "OfferPilot"
+    demo_mode: bool = False
     database_url: str = "postgresql+asyncpg://offerpilot:offerpilot@localhost:55432/offerpilot"
 
     # LLM。切换厂商和模型只改 LLM_VENDOR / LLM_MODEL 两行，代码不动。

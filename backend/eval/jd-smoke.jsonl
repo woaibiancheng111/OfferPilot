@@ -1,0 +1,6 @@
+{"id":"java-backend","text":"后端开发实习生：要求掌握 Java、MySQL 与 Redis，能够编写接口测试。","skills":["Java","MySQL","Redis"]}
+{"id":"python-tools","text":"开发工具岗位：要求掌握 Python，熟悉 Linux，能使用 Docker 打包服务。","skills":["Python","Linux","Docker"]}
+{"id":"empty-tech","text":"运营助理岗位：要求文字表达清楚，能整理会议纪要并追踪任务进度。","skills":[]}
+{"id":"case-fold","text":"测试开发岗位：要求掌握 python、docker 与 linux，能够复现缺陷。","skills":["Python","Docker","Linux"]}
+{"id":"sql-data","text":"数据开发岗位：要求熟练使用 SQL，能够阅读查询计划和解释索引选择。","skills":["SQL"]}
+{"id":"spring-service","text":"服务端岗位：要求掌握 Java 和 Spring Boot，负责 HTTP 接口设计与维护。","skills":["Java","Spring Boot"]}
