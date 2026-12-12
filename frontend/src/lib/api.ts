@@ -68,6 +68,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   health: () => request<{ status: string }>("/health"),
+  runtime: () =>
+    request<{ demo: boolean; provider: string; notice: string }>("/api/runtime"),
 
   parseJD: (jdText: string) =>
     request<ParseJDResponse>("/api/jd/parse", {

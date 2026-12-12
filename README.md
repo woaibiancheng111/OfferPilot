@@ -4,6 +4,32 @@
 
 当前进度：**第 3 周进行中**。已完成手写 agent loop、双厂商模型抽象层、Trace SDK、落库前脱敏、prompt 内容 hash 版本号、JD 解析 Agent、多 Agent 模拟面试（规划/提问/评估）、SSE 流式输出（含断线续传）、Next.js 面试工作台与 Trace 看板、130 个测试全绿、CI 与生产部署编排。
 
+## 无 API key 的本地演示
+
+需要 Python 3.12 和 uv。此入口自动使用独立的 `backend/var/demo.sqlite`，不需要 Docker、PostgreSQL 或模型凭证：
+
+```sh
+cd backend
+uv sync --frozen
+uv run python -m app.demo
+```
+
+打开 <http://127.0.0.1:18088/docs>，或按下方前端命令启动工作台。JD 解析 → 面试规划 → 回答评估 → Trace 查询仍走真实 API、Agent loop 与数据库；模型客户端用固定模板替代，不联网。问题和评分明确标注“离线演示”，token 数为 0，固定 3 分不能作为候选人能力或模型效果的证据。`GET /api/runtime` 可查询运行模式。退出进程后环境变量不会影响其他终端；正式模型入口仍为 `uvicorn app.main:app`。
+
+## 可复现的 JD 提取评测
+
+在 `backend/` 运行：
+
+```sh
+# 6 个手写输入 + 期望技能集合，验证评测工具与合成客户端，不调用模型
+uv run python -m app.evaluation
+
+# 使用 .env 中配置的真实模型；会消耗该服务额度
+uv run python -m app.evaluation --live --dataset eval/jd-smoke.jsonl --out var/live-evaluation.json --min-f1 0.8
+```
+
+报告包含逐条缺失/多提技能、错误数、micro precision/recall/F1、重试次数、token、耗时、数据 SHA256 与 prompt 版本。异常逐条记为失败；发生错误或 F1 未达阈值时退出 1，可接 CI。可用自己的 JSONL 数据集替换，字段为 `id`、`text`、`skills`；ID 不能重复。示例数据是小规模 smoke 集，默认合成回归通过仅说明执行链路正常；尚未建立人工双标、时间切分 holdout 或面试质量 judge 校准。
+
 ## 快速开始
 
 需要 Python 3.12、[uv](https://docs.astral.sh/uv/)、Node 20+ 和 Docker。

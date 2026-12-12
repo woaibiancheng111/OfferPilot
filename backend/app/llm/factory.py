@@ -33,6 +33,10 @@ __all__ = ["VENDORS", "build_llm_client", "describe_config"]
 
 def build_llm_client(settings: Settings) -> LLMClient:
     vendor = settings.llm_vendor
+    if vendor == "demo" and settings.demo_mode:
+        from app.llm.demo_provider import DemoLLM
+
+        return DemoLLM()
     if vendor == "anthropic":
         client = _build_anthropic(settings)
     elif vendor == "openai":
@@ -46,6 +50,8 @@ def build_llm_client(settings: Settings) -> LLMClient:
 
 def describe_config(settings: Settings) -> str:
     """给启动日志看的一行配置摘要。"""
+    if settings.demo_mode and settings.llm_vendor == "demo":
+        return "demo / synthetic-demo-v1 (no network calls)"
     return f"{settings.llm_vendor} / {settings.llm_model}"
 
 

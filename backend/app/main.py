@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import agent, interview, jd, traces
 from app.config import get_settings
+from app.db.models import Base
 from app.db.session import create_engine, create_session_factory
 from app.db.trace_sink import SqlAlchemyTraceSink
 from app.llm import build_llm_client, describe_config
@@ -20,6 +21,13 @@ logger = logging.getLogger(__name__)
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
     engine = create_engine(settings.database_url)
+    if settings.demo_mode:
+        if settings.llm_vendor != "demo" or not settings.database_url.startswith(
+            "sqlite+aiosqlite:"
+        ):
+            raise RuntimeError("DEMO_MODE requires LLM_VENDOR=demo and a separate SQLite database")
+        async with engine.begin() as connection:
+            await connection.run_sync(Base.metadata.create_all)
     session_factory = create_session_factory(engine)
 
     exporter = BatchExporter(
@@ -63,3 +71,15 @@ app.include_router(traces.router)
 @app.get("/health")
 async def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/api/runtime")
+async def runtime() -> dict[str, str | bool]:
+    settings = get_settings()
+    return {
+        "demo": settings.demo_mode,
+        "provider": settings.llm_vendor,
+        "notice": "Synthetic fixed-template demo; scores are not model evaluation."
+        if settings.demo_mode
+        else "Live model provider",
+    }
