@@ -14,7 +14,7 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 Seniority = Literal["实习", "校招", "初级", "中级", "高级", "资深", "专家", "未知"]
 
@@ -46,6 +46,24 @@ class JDAnalysis(BaseModel):
         default_factory=list,
         description="用于后续简历匹配和面试出题的技术关键词，3-8 个",
     )
+
+    @field_validator("skills_required", "skills_nice_to_have", "keywords")
+    @classmethod
+    def unique_terms(cls, terms: list[str]) -> list[str]:
+        seen: dict[str, str] = {}
+        for term in terms:
+            cleaned = term.strip()
+            if cleaned:
+                seen.setdefault(cleaned.casefold(), cleaned)
+        return list(seen.values())
+
+    @model_validator(mode="after")
+    def prioritize_required_skills(self) -> "JDAnalysis":
+        required = {skill.casefold() for skill in self.skills_required}
+        self.skills_nice_to_have = [
+            skill for skill in self.skills_nice_to_have if skill.casefold() not in required
+        ]
+        return self
 
 
 class JDInput(JDAnalysis):

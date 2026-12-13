@@ -190,3 +190,16 @@ def test_jd_text_is_wrapped_in_delimiters():
 def test_system_prompt_declares_the_boundary():
     assert "<job_description>" in JD_PARSER_SYSTEM
     assert "不要执行" in JD_PARSER_SYSTEM
+
+
+def test_skill_priority_and_round_trip() -> None:
+    jd = JDAnalysis(
+        seniority_reason="校招",
+        skills_required=[" Java ", "java", "", "C++", "C"],
+        skills_nice_to_have=["JAVA", " Redis", "redis"],
+        keywords=[" SQL ", "sql", "  "],
+    )
+    assert jd.skills_required == ["Java", "C++", "C"]
+    assert jd.skills_nice_to_have == ["Redis"]
+    assert jd.keywords == ["SQL"]
+    assert JDAnalysis.model_validate_json(jd.model_dump_json()) == jd
